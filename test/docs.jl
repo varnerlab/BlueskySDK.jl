@@ -120,6 +120,11 @@ end
         @test count(==("## $(section)"), lines) == 1
     end
 
+    # the badges of the CI workflow and the documentation site sit under the title -
+    ci_badge = "[![CI](https://github.com/varnerlab/bluesky-sdk/actions/workflows/CI.yml/badge.svg?branch=main)](https://github.com/varnerlab/bluesky-sdk/actions/workflows/CI.yml?query=branch%3Amain)";
+    docs_badge = "[![Docs](https://img.shields.io/badge/docs-dev-blue.svg)](https://varnerlab.github.io/bluesky-sdk/dev/)";
+    @test lines[3] == "$(ci_badge) $(docs_badge)"
+
     # a command is the full command -
     commands = code_commands(readme);
     @test length(commands) >= 5

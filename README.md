@@ -1,5 +1,7 @@
 # BlueskySDK.jl
 
+[![CI](https://github.com/varnerlab/bluesky-sdk/actions/workflows/CI.yml/badge.svg?branch=main)](https://github.com/varnerlab/bluesky-sdk/actions/workflows/CI.yml?query=branch%3Amain) [![Docs](https://img.shields.io/badge/docs-dev-blue.svg)](https://varnerlab.github.io/bluesky-sdk/dev/)
+
 BlueskySDK.jl is a Julia package that reads [Bluesky](https://bsky.app), a social network whose posts, accounts, and follows are public. The package has 91 endpoint models, one for each read method of Bluesky that answered for a regular account on 2026-12-15. The package returns the answer of 86 methods as a DataFrame, and saves the answer of the other 5 methods, which is a file, to a folder. A recorder saves the posts of Bluesky's live feed that match your keywords, a gap filler recovers through search the posts that the recorder missed, and an MCP server lets an AI assistant read Bluesky. The package only reads, and never posts, likes, follows, or deletes.
 
 ## Install
