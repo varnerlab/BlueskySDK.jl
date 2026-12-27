@@ -1,12 +1,19 @@
 # BlueskySDK.jl
 
-[![CI](https://github.com/varnerlab/bluesky-sdk/actions/workflows/CI.yml/badge.svg?branch=main)](https://github.com/varnerlab/bluesky-sdk/actions/workflows/CI.yml?query=branch%3Amain) [![Docs](https://img.shields.io/badge/docs-dev-blue.svg)](https://varnerlab.github.io/bluesky-sdk/dev/)
+[![CI](https://github.com/varnerlab/BlueskySDK.jl/actions/workflows/CI.yml/badge.svg?branch=main)](https://github.com/varnerlab/BlueskySDK.jl/actions/workflows/CI.yml?query=branch%3Amain) [![Docs](https://img.shields.io/badge/docs-dev-blue.svg)](https://varnerlab.github.io/BlueskySDK.jl/dev/)
 
 BlueskySDK.jl is a Julia package that reads [Bluesky](https://bsky.app), a social network whose posts, accounts, and follows are public. The package has 91 endpoint models, one for each read method of Bluesky that answered for a regular account on 2026-12-15. The package returns the answer of 86 methods as a DataFrame, and saves the answer of the other 5 methods, which is a file, to a folder. A recorder saves the posts of Bluesky's live feed that match your keywords, a gap filler recovers through search the posts that the recorder missed, and an MCP server lets an AI assistant read Bluesky. The package only reads, and never posts, likes, follows, or deletes.
 
 ## Install
 
-With Julia 1.10 or later, install the packages from the repository folder, the folder that holds `Project.toml`.
+To use the package in a Julia 1.10 or later project, run
+
+```julia
+using Pkg
+Pkg.add(url = "https://github.com/varnerlab/BlueskySDK.jl.git")
+```
+
+For the recorder, scripts and examples that use repository files, clone this repository first. With Julia 1.10 or later, install the packages from the repository folder, the folder that holds `Project.toml`.
 
 ```bash
 julia --project=. --startup-file=no -e 'using Pkg; Pkg.instantiate()'
@@ -150,7 +157,7 @@ The tests send no request to Bluesky. The tests use saved answers of Bluesky, an
 
 ## Documentation
 
-The [documentation site](https://varnerlab.github.io/bluesky-sdk/) holds a [getting-started guide](docs/src/getting_started.md), a page for each area of endpoints, a [guide to the recorder and the gap filler](docs/src/recorder.md), and a reference of every function and type. To build the site on this computer, run the two commands from the repository folder.
+The [documentation site](https://varnerlab.github.io/BlueskySDK.jl/) holds a [getting-started guide](docs/src/getting_started.md), a page for each area of endpoints, a [guide to the recorder and the gap filler](docs/src/recorder.md), and a reference of every function and type. To build the site on this computer, run the two commands from the repository folder.
 
 ```bash
 julia --project=docs -e 'using Pkg; Pkg.develop(path="."); Pkg.instantiate()'
@@ -174,3 +181,11 @@ This repository covers the Bluesky data. Topic areas are economic data and Feder
 | Samaa Zaman | Social media and news |
 | Prince Annor | Modeling and statistics |
 | Vivian Yin | Software infrastructure |
+
+## Citation
+
+Please cite the version of BlueskySDK.jl you used. GitHub's **Cite this repository** menu provides a citation based on [CITATION.cff](CITATION.cff).
+
+## Development
+
+We used Claude to help implement the API client, write tests and draft documentation. A human maintainer reviewed the generated code. We used OpenAI Codex to help prepare the package for Julia's General registry and check the installation and tests.

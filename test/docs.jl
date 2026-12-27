@@ -121,8 +121,8 @@ end
     end
 
     # the badges of the CI workflow and the documentation site sit under the title -
-    ci_badge = "[![CI](https://github.com/varnerlab/bluesky-sdk/actions/workflows/CI.yml/badge.svg?branch=main)](https://github.com/varnerlab/bluesky-sdk/actions/workflows/CI.yml?query=branch%3Amain)";
-    docs_badge = "[![Docs](https://img.shields.io/badge/docs-dev-blue.svg)](https://varnerlab.github.io/bluesky-sdk/dev/)";
+    ci_badge = "[![CI](https://github.com/varnerlab/BlueskySDK.jl/actions/workflows/CI.yml/badge.svg?branch=main)](https://github.com/varnerlab/BlueskySDK.jl/actions/workflows/CI.yml?query=branch%3Amain)";
+    docs_badge = "[![Docs](https://img.shields.io/badge/docs-dev-blue.svg)](https://varnerlab.github.io/BlueskySDK.jl/dev/)";
     @test lines[3] == "$(ci_badge) $(docs_badge)"
 
     # a command is the full command -
@@ -450,6 +450,6 @@ end
 
     # the destinations are links, and the build checks only the links of the site -
     @test occursin("[README of the server](bluesky-mcp/README.md)", readme) == true
-    @test occursin("](https://varnerlab.github.io/bluesky-sdk/)", readme) == true
+    @test occursin("](https://varnerlab.github.io/BlueskySDK.jl/)", readme) == true
     @test occursin("does not check the links to other websites", readme) == true
 end

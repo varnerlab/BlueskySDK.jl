@@ -9,10 +9,10 @@ makedocs(;
     modules = [BlueskySDK],
     sitename = "BlueskySDK.jl",
     authors = "Cornell MEng Prediction Markets Team",
-    repo = Documenter.Remotes.GitHub("varnerlab", "bluesky-sdk"),
+    repo = Documenter.Remotes.GitHub("varnerlab", "BlueskySDK.jl"),
     format = Documenter.HTML(;
         prettyurls = GITHUB_ACTIONS,
-        canonical = "https://varnerlab.github.io/bluesky-sdk",
+        canonical = "https://varnerlab.github.io/BlueskySDK.jl",
         edit_link = "main",
         # The Feed and Graph pages hold 18 models each, with their build methods.
         size_threshold_warn = 240 * 1024,
@@ -48,7 +48,7 @@ makedocs(;
 
 if GITHUB_ACTIONS && get(ENV, "GITHUB_EVENT_NAME", "") == "push"
     deploydocs(;
-        repo = "github.com/varnerlab/bluesky-sdk.git",
+        repo = "github.com/varnerlab/BlueskySDK.jl.git",
         devbranch = "main",
     )
 end
