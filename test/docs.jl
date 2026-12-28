@@ -12,12 +12,14 @@
 using BlueskySDK
 
 const DOCS_ROOT = dirname(@__DIR__);
+const METHOD_LIST = read(joinpath(DOCS_ROOT, "docs", "src", "endpoints", "overview.md"), String);
+const BUILD_GUIDE = read(joinpath(DOCS_ROOT, "docs", "README.md"), String);
 
 # the files that a doc names but that the user makes, so that they are not in a fresh checkout -
 const MADE_PATHS = ["config/credentials.toml"];
 
-# the areas of endpoints, as the README names them, with the abstract type of each area -
-const README_AREAS = [
+# the areas of endpoints, as the method list names them, with the abstract type of each area -
+const ENDPOINT_AREAS = [
     (label = "Account", type = AbstractBlueskyAccountEndpointModel),
     (label = "Actor", type = AbstractBlueskyActorEndpointModel),
     (label = "Feed", type = AbstractBlueskyFeedEndpointModel),
@@ -106,27 +108,35 @@ end
     lines = split(readme, '\n');
 
     # the table of the areas gives the number of endpoint models of each area -
+    method_lines = split(METHOD_LIST, '\n');
     models = exported_models();
-    @testset "$(area.label)" for area ∈ README_AREAS
+    @testset "$(area.label)" for area ∈ ENDPOINT_AREAS
         number = count(model -> model <: area.type, models);
-        rows = filter(line -> startswith(line, "| $(area.label) | $(number) |"), lines);
+        rows = filter(line -> startswith(line, "| $(area.label) | $(number) |"), method_lines);
         @test length(rows) == 1
     end
-    @test occursin("$(length(models)) endpoint models", readme) == true
+    @test occursin("$(length(models)) endpoint models", METHOD_LIST) == true
 
     # the sections of the README -
-    for section ∈ ["Install", "Sign-in", "Three steps", "The endpoints", "The request limits of Bluesky", "The recorder",
-        "The gap filler", "AI assistant", "Not covered", "Layout", "Tests", "Documentation", "Project"]
+    for section ∈ ["Install", "Read a public profile", "Search posts", "Documentation", "Using multiple SDKs",
+                    "Project", "Citation", "Development"]
         @test count(==("## $(section)"), lines) == 1
     end
+    for path in ["docs/src/getting_started.md", "docs/src/endpoints/overview.md", "docs/src/recorder.md",
+                 "bluesky-mcp/README.md", "docs/README.md"]
+        @test occursin("]($(path))", readme)
+    end
+    @test !occursin("| Area | Models | Methods |", readme)
+    @test !occursin("## Not covered", readme)
 
     # the badges of the CI workflow and the documentation site sit under the title -
     ci_badge = "[![CI](https://github.com/varnerlab/BlueskySDK.jl/actions/workflows/CI.yml/badge.svg?branch=main)](https://github.com/varnerlab/BlueskySDK.jl/actions/workflows/CI.yml?query=branch%3Amain)";
-    docs_badge = "[![Docs](https://img.shields.io/badge/docs-dev-blue.svg)](https://varnerlab.github.io/BlueskySDK.jl/dev/)";
+    docs_badge = "[![Docs](https://img.shields.io/badge/docs-dev-blue.svg)](https://varnerlab.org/BlueskySDK.jl/dev/)";
     @test lines[3] == "$(ci_badge) $(docs_badge)"
 
     # a command is the full command -
-    commands = code_commands(readme);
+    commands = vcat(code_commands(readme), code_commands(BUILD_GUIDE),
+                    code_commands(read(joinpath(DOCS_ROOT, "docs", "src", "recorder.md"), String)));
     @test length(commands) >= 5
     @testset "$(command)" for command ∈ commands
         @test startswith(command, "julia --project=. --startup-file=no ") || startswith(command, "julia --project=docs ")
@@ -219,7 +229,7 @@ end
     end
 
     # every endpoint model has its type and its build method on the page of its area -
-    @testset "$(area.label)" for area ∈ README_AREAS
+    @testset "$(area.label)" for area ∈ ENDPOINT_AREAS
         page = docs_entries_of_page(joinpath(source, "endpoints", lowercase(area.label) * ".md"));
         for model ∈ filter(model -> model <: area.type, exported_models())
             name = String(nameof(model));
@@ -298,7 +308,7 @@ end
     source = joinpath(DOCS_ROOT, "docs", "src");
 
     # every script or build file that a command runs is in the repository -
-    pages = [readme, guide, read(joinpath(source, "getting_started.md"), String)];
+    pages = [readme, BUILD_GUIDE, guide, read(joinpath(source, "getting_started.md"), String)];
     for text ∈ pages
         for command ∈ code_commands(text)
             for found ∈ eachmatch(r"(\S+\.(?:jl|sh))(?:\s|$)", command)
@@ -309,10 +319,10 @@ end
         end
     end
 
-    # each row of the README's endpoint table names the methods of the area's models -
-    @testset "the methods of $(area.label)" for area ∈ README_AREAS
+    # each row of the endpoint table names the methods of the area's models -
+    @testset "the methods of $(area.label)" for area ∈ ENDPOINT_AREAS
         row = "";
-        for line ∈ split(readme, '\n')
+        for line ∈ split(METHOD_LIST, '\n')
             if (startswith(line, "| $(area.label) | ") == true)
                 row = String(line);
             end
@@ -332,8 +342,8 @@ end
     end
 
     # a mark of the endpoint table is escaped, so that GitHub does not read two marks as emphasis -
-    @test occursin(r"`\*", readme) == false
-    @test count("`\\*", readme) == count(model -> BlueskySDK._host_kind(model) == :account, exported_models())
+    @test occursin(r"`\*", METHOD_LIST) == false
+    @test count("`\\*", METHOD_LIST) == count(model -> BlueskySDK._host_kind(model) == :account, exported_models())
 
     # the pages of docs/make.jl that a comment leaves out do not count -
     make = read(joinpath(DOCS_ROOT, "docs", "make.jl"), String);
@@ -346,7 +356,7 @@ end
         end
     end
     @test ("recorder.md" in listed) == true
-    @test length(listed) == 3 + length(README_AREAS) + 6
+    @test length(listed) == 4 + length(ENDPOINT_AREAS) + 6
 
     # both methods of stop!, and the one method of download, by their exact signatures -
     entries = docs_entries(source);
@@ -355,17 +365,17 @@ end
     @test ("download(::BlueskyClient, ::AbstractBlueskyEndpointModel, ::AbstractString)" in entries) == true
 
     # the steps before an event check that the recorder is connected, and name the command for a computer that is not a Mac -
-    @test occursin("`connected`", section_text(readme, "The recorder")) == true
+    @test occursin("scripts/watchdog.jl", section_text(guide, "Record the posts around an event")) == true
     @test occursin("`connected`", section_text(guide, "Record the posts around an event")) == true
     @test occursin("julia --project=. --startup-file=no scripts/record.jl`", section_text(guide, "Record the posts around an event")) == true
 
     # a replayed post has a late received_at -
-    @test occursin("replay", section_text(readme, "The recorder")) == true
+    @test occursin("`received_at`", section_text(guide, "Saved files")) == true
     @test occursin("replay", section_text(guide, "Saved files")) == true
 
     # the address uri joins the two folders, and a new post that matches no keyword is the one that is not saved -
-    @test occursin("`uri`", section_text(readme, "The gap filler")) == true
-    @test occursin("A post that matched no keyword while the recorder ran is not saved", readme) == false
+    @test occursin("`uri`", section_text(guide, "Gap filler")) == true
+    @test occursin("A post that matched no keyword while the recorder ran is not saved", guide) == false
 
     # a skipped gap, a capped hour, the whole hours of a search, and a post with two versions -
     filler = section_text(guide, "Gap filler");
@@ -387,7 +397,7 @@ end
     project = read(joinpath(DOCS_ROOT, "docs", "Project.toml"), String);
     @test occursin("path = \"..\"", project) == true
     @test occursin("/Users/", project) == false
-    @test occursin("Pkg.develop(path=\".\")", readme) == true
+    @test occursin("Pkg.develop(path=\".\")", BUILD_GUIDE) == true
     @test occursin("Pkg.develop(path=\".\")", read(joinpath(DOCS_ROOT, ".github", "workflows", "Docs.yml"), String)) == true
 
     # the example of the Label area has the shape that Bluesky answers -
@@ -400,7 +410,7 @@ end
     @test occursin("scripts/check_feed.jl", limits) == true
 
     # the section "Not covered" names each method, and claims only what the checks showed -
-    covered = section_text(readme, "Not covered");
+    covered = section_text(METHOD_LIST, "Not covered");
     for name ∈ ["getOnboardingSuggestedStarterPacksSkeleton", "getOnboardingSuggestedUsersSkeleton", "getSuggestedFeedsSkeleton",
         "getSuggestedStarterPacksSkeleton", "getSuggestedUsersForDiscoverSkeleton", "getSuggestedUsersForExploreSkeleton",
         "getSuggestedUsersForSeeMoreSkeleton", "getSuggestedUsersSkeleton", "getSuggestionsSkeleton", "getTrendsSkeleton",
@@ -426,18 +436,18 @@ end
     @test occursin("returns each answer as a DataFrame", readme) == false
     @test occursin("returns each answer as a DataFrame", read(joinpath(source, "index.md"), String)) == false
     @test occursin("Each model has a response handler", read(joinpath(source, "api", "handlers.md"), String)) == false
-    @test occursin("The server offers 70 of the 91 endpoints", readme) == true
+    @test occursin("70 of the 91 endpoints", readme) == true
     @test occursin("save pages of any endpoint", readme) == false
 
     # the metadata of a search: a last page has no cursor, and the estimate can be missing -
-    for text ∈ [readme, started]
-        @test occursin("`nothing` when no page follows", text) == true
-        @test occursin("when Bluesky sends that estimate", text) == true
-    end
+    @test occursin("`nothing` when no page follows", started)
+    @test occursin("when Bluesky sends that estimate", started)
+    @test occursin("max_pages = 4", readme)
+    @test occursin("BlueskySDK.url(", readme)
     @test occursin("has no metadata", started) == true
 
     # the waits hold within one Julia process, and a refusal that names no time is retried -
-    for text ∈ [readme, client_page]
+    for text ∈ [METHOD_LIST, client_page]
         @test occursin("one Julia process share these waits", text) == true
         @test occursin("names no time, the client sends the request again", text) == true
     end
@@ -449,7 +459,7 @@ end
     @test occursin("The event as the live feed sent it", guide) == false
 
     # the destinations are links, and the build checks only the links of the site -
-    @test occursin("[README of the server](bluesky-mcp/README.md)", readme) == true
-    @test occursin("](https://varnerlab.github.io/BlueskySDK.jl/)", readme) == true
-    @test occursin("does not check the links to other websites", readme) == true
+    @test occursin("[MCP server](bluesky-mcp/README.md)", readme) == true
+    @test occursin("](https://varnerlab.org/BlueskySDK.jl/dev/)", readme) == true
+    @test occursin("does not check the links to other websites", BUILD_GUIDE) == true
 end

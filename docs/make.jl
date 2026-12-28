@@ -23,6 +23,7 @@ makedocs(;
         "Getting started" => "getting_started.md",
         "Recorder guide" => "recorder.md",
         "Endpoints" => [
+            "Methods and sign-in" => "endpoints/overview.md",
             "Account" => "endpoints/account.md",
             "Actor" => "endpoints/actor.md",
             "Feed" => "endpoints/feed.md",

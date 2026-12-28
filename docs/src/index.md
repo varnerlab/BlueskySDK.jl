@@ -6,6 +6,8 @@ To build a request and read an answer in Julia, follow the [getting started guid
 
 ## Choose an endpoint
 
+See [Bluesky methods and sign-in](endpoints/overview.md) for the full list of methods, request limits and exceptions.
+
 | What do you want to read? | Endpoint area |
 |:---|:---|
 | The signed-in account's bookmarks, drafts, and session | [Account](endpoints/account.md) |

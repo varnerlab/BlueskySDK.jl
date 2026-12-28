@@ -45,11 +45,11 @@ posts = api(signed_in, search; max_pages = 4)
 ## Documentation
 
 - [Getting started](docs/src/getting_started.md) walks through a saved search response and a live request.
-- [Endpoint guide](docs/src/index.md#choose-an-endpoint) groups the 91 models by the data you want to read.
+- [Endpoint guide](docs/src/index.md#choose-an-endpoint) groups requests by topic. The [method list](docs/src/endpoints/overview.md) identifies which requests require sign-in and what the SDK leaves out.
 - [Recorder guide](docs/src/recorder.md) explains how to filter the live feed and recover missed posts.
-- [MCP server](bluesky-mcp/README.md) lets an assistant query Bluesky.
+- [MCP server](bluesky-mcp/README.md) lets an assistant query 70 of the 91 endpoints.
 
-Run the offline tests from a clone with `julia --project=. -e 'using Pkg; Pkg.test()'`.
+See [the build instructions](docs/README.md) to preview the site locally. Run the offline tests from a clone with `julia --project=. --startup-file=no -e 'using Pkg; Pkg.test()'`.
 
 ## Using multiple SDKs
 
