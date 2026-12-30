@@ -10,7 +10,7 @@ To use the package in a Julia 1.10 or later project, run
 
 ```julia
 using Pkg
-Pkg.add(url = "https://github.com/varnerlab/BlueskySDK.jl.git")
+Pkg.add("BlueskySDK")
 ```
 
 For the recorder, scripts and examples that use repository files, clone this repository first. With Julia 1.10 or later, install the packages from the repository folder, the folder that holds `Project.toml`.
