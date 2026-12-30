@@ -2,9 +2,18 @@
 
 This guide builds a search of posts, reads a saved answer of that search, and then sends the search to Bluesky.
 
+## Install the package
+
+To install BlueskySDK in a Julia 1.10 or later project, run
+
+```julia
+using Pkg
+Pkg.add("BlueskySDK")
+```
+
 ## Start Julia
 
-From the repository folder, install the packages and start Julia 1.10 or later with the package loaded.
+To use the saved data in this guide or run the recorder scripts, clone the [repository](https://github.com/varnerlab/BlueskySDK.jl). From the repository folder, install the packages and start Julia 1.10 or later with the package loaded.
 
 ```bash
 julia --project=. --startup-file=no -e 'using Pkg; Pkg.instantiate()'
